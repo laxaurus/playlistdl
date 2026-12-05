@@ -24,3 +24,13 @@ venv.bak/
 # System / OS files
 .DS_Store
 Thumbs.db
+
+# Audio files
+*.mp3
+*.m4a
+*.flac
+*.wav
+*.ogg
+*.opus
+audio/
+.venv/

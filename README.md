@@ -10,6 +10,7 @@ A self-hosted web application for downloading songs, albums, or playlists from S
 - **Progress bar and download logs**: View download progress and logs in real-time via the web interface.
 - **Auto-cleanup**: Deletes temporary session download folders after a specified time.
 - **Organized Downloads**: Downloads are structured by artist and album folders, maintaining organization across downloads.
+- **YouTube JS runtime support**: The image includes a JavaScript runtime (Node.js) so `yt-dlp` can solve YouTube's signature/PO-token challenges — without it, downloads fail with `HTTP Error 403: Forbidden`.
 <!--- **Admin mode**: Allows the admin to specify a custom directory for downloads.
 -->
 ## Prerequisites
@@ -19,10 +20,11 @@ A self-hosted web application for downloading songs, albums, or playlists from S
 ## Installation
 
 **Run with Docker Compose**:
-   Use the provided `docker-compose.yaml` configuration to start the container.
+   Use the provided `docker-compose.yml` configuration to start the container.
 ```yaml
 services:
   playlistdl:
+    build: .
     image: tanner23456/playlistdl:v2
     container_name: playlistdl
     ports:
@@ -40,6 +42,8 @@ services:
 
 
 ```
+
+> **Note:** The published `tanner23456/playlistdl:v2` image does **not** include a JavaScript runtime, so YouTube downloads fail with `403 Forbidden`. The Dockerfile in this repository adds Node.js for this purpose — build locally with `docker compose up -d --build` (or `docker build -t playlistdl-local .`) instead of pulling the published image.
 
 ## Usage
 
@@ -80,6 +84,7 @@ services:
 - **Tools**:
   - `spotdl` for downloading Spotify playlists.
   - `yt-dlp` for downloading YouTube playlists as MP3s.
+  - `nodejs` as the JavaScript runtime for `yt-dlp` (required by YouTube to solve signature/PO-token challenges).
 
 ## Notes
 
@@ -90,6 +95,8 @@ services:
 
 - **Permissions**: Ensure the `downloads` directory has the correct permissions for Docker to write files.
 - **Port Conflicts**: If port 5000 is in use, adjust the port mapping in the `docker-compose.yaml` file.
+- **`HTTP Error 403: Forbidden` / "Some YouTube downloads require Deno"**: YouTube now requires a JavaScript runtime for `yt-dlp` downloads. The Dockerfile installs Node.js for this — rebuild the image with `docker compose up -d --build`. (`spotdl --download-deno` is an alternative, but Deno no longer publishes musl builds, so it does not work on the Alpine-based image.)
+- **Stale `yt-dlp` warnings**: If yt-dlp reports it is older than 90 days, rebuild the image to pick up the latest version from PyPI.
 
 ## Support This Project
 
